@@ -64,6 +64,12 @@ namespace FluentFlyouts.Flyouts
 				Shell_NotifyIcon(NIM_MODIFY, pNotifyIconData);
 		}
 
+		internal unsafe void ReAddIcon()
+		{
+			fixed (NOTIFYICONDATAW* pNotifyIconData = &notifyIconData)
+				Shell_NotifyIcon(NIM_ADD, pNotifyIconData);
+		}
+
 		~TrayIcon() => Dispose();
 		public unsafe void Dispose()
 		{

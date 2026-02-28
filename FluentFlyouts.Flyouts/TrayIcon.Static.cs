@@ -15,8 +15,17 @@ namespace FluentFlyouts.Flyouts
 	{
 		private static Dictionary<uint, TrayIcon> Icons = new();
 		private static HashSet<uint> IconId = new();
+		private static readonly uint WM_TASKBARCREATED;
 
 		public static event EventHandler<bool> SystemThemeChanged;
+
+		static unsafe TrayIcon()
+		{
+			fixed (char* lpString = "TaskbarCreated")
+			{
+				WM_TASKBARCREATED = RegisterWindowMessageW(lpString);
+			}
+		}
 
 		private static void AddIcon(uint Id, TrayIcon Icon)
 		{
@@ -52,6 +61,13 @@ namespace FluentFlyouts.Flyouts
 			{
 				if (Marshal.PtrToStringUni(lParam)! == "ImmersiveColorSet")
 					SystemThemeChanged?.Invoke(null, ThemeHelper.IsSystemThemeDark());
+			}
+			else if (WM_TASKBARCREATED != 0 && message == WM_TASKBARCREATED)
+			{
+				foreach (var icon in Icons.Values)
+				{
+					icon.ReAddIcon();
+				}
 			}
 
 			return DefWindowProc(hWnd, message, wParam, lParam);
